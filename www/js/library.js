@@ -1,22 +1,53 @@
-/**** BATTERY EVENTS*****/
+/***** Device Utility Wrapper *****/
 
-// battery status
-window.addEventListener("batterystatus", onBatteryStatus, false);
+export const DeviceUtil = (() => {
+  let info = {
+    cordova: null,
+    model: null,
+    platform: null,
+    uuid: null,
+    version: null,
+    manufacturer: null,
+    isVirtual: null,
+    serial: null,
+  };
 
-function onBatteryStatus(status) {
-  console.log("Level: " + status.level + " isPlugged: " + status.isPlugged);
-}
+  let initialized = false;
 
-// battery low
-window.addEventListener("batterylow", onBatteryLow, false);
+  function init() {
+    if (initialized) return;
+    initialized = true;
 
-function onBatteryLow(status) {
-  alert("Battery Level Low " + status.level + "%");
-}
+    document.addEventListener("deviceready", () => {
+      // Once deviceready fires, device object values should be filled
+      info = {
+        cordova: device.cordova,
+        model: device.model,
+        platform: device.platform,
+        uuid: device.uuid,
+        version: device.version,
+        manufacturer: device.manufacturer,
+        isVirtual: device.isVirtual,
+        serial: device.serial,
+      };
+    });
+  }
 
-//battery critical
-window.addEventListener("batterycritical", onBatteryCritical, false);
+  // Public API
+  return {
+    init,
 
-function onBatteryCritical(status) {
-  alert("Battery Level Critical " + status.level + "%\nRecharge Soon!");
-}
+    /** Return all info as an object */
+    getInfo: () => ({ ...info }),
+
+    /** Individual getters */
+    getCordovaVersion: () => info.cordova,
+    getModel: () => info.model,
+    getPlatform: () => info.platform,
+    getUUID: () => info.uuid,
+    getOSVersion: () => info.version,
+    getManufacturer: () => info.manufacturer,
+    isVirtualDevice: () => info.isVirtual,
+    getSerial: () => info.serial,
+  };
+})();
