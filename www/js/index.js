@@ -1,4 +1,4 @@
-import { DeviceUtil } from "./library.js";
+import { DeviceUtil } from "./native_library/DeviceUtil.js";
 
 document.addEventListener("deviceready", () => {
   DeviceUtil.init();
@@ -11,7 +11,7 @@ document.addEventListener("deviceready", () => {
 let isVisible = false;
 
 function toggleDeviceInfo() {
-  const infoDiv = document.querySelector(".device-info");
+  const infoDiv = document.querySelector(".info");
 
   if (!isVisible) {
     const info = DeviceUtil.getInfo();
