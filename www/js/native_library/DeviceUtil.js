@@ -63,5 +63,5 @@ class DeviceUtilClass {
   }
 }
 
-// Export a singleton instance
+// Singleton Instance
 export const DeviceUtil = new DeviceUtilClass();
