@@ -1,53 +1,67 @@
-/***** Device Utility Wrapper *****/
+/***** Device Utility *****/
 
-export const DeviceUtil = (() => {
-  let info = {
-    cordova: null,
-    model: null,
-    platform: null,
-    uuid: null,
-    version: null,
-    manufacturer: null,
-    isVirtual: null,
-    serial: null,
-  };
-
-  let initialized = false;
-
-  function init() {
-    if (initialized) return;
-    initialized = true;
-
-    document.addEventListener("deviceready", () => {
-      // Once deviceready fires, device object values should be filled
-      info = {
-        cordova: device.cordova,
-        model: device.model,
-        platform: device.platform,
-        uuid: device.uuid,
-        version: device.version,
-        manufacturer: device.manufacturer,
-        isVirtual: device.isVirtual,
-        serial: device.serial,
-      };
-    });
+class DeviceUtilClass {
+  constructor() {
+    this.initialized = false;
+    this.info = {
+      cordova: null,
+      model: null,
+      platform: null,
+      uuid: null,
+      version: null,
+      manufacturer: null,
+      isVirtual: null,
+      serial: null,
+    };
   }
 
-  // Public API
-  return {
-    init,
+  init() {
+    if (this.initialized) return;
+    this.initialized = true;
 
-    /** Return all info as an object */
-    getInfo: () => ({ ...info }),
+    // Must be called after deviceready
+    this.info = {
+      cordova: device.cordova,
+      model: device.model,
+      platform: device.platform,
+      uuid: device.uuid,
+      version: device.version,
+      manufacturer: device.manufacturer,
+      isVirtual: device.isVirtual,
+      serial: device.serial,
+    };
+  }
 
-    /** Individual getters */
-    getCordovaVersion: () => info.cordova,
-    getModel: () => info.model,
-    getPlatform: () => info.platform,
-    getUUID: () => info.uuid,
-    getOSVersion: () => info.version,
-    getManufacturer: () => info.manufacturer,
-    isVirtualDevice: () => info.isVirtual,
-    getSerial: () => info.serial,
-  };
-})();
+  // Public getters
+  getInfo() {
+    return { ...this.info };
+  }
+
+  getCordovaVersion() {
+    return this.info.cordova;
+  }
+  getModel() {
+    return this.info.model;
+  }
+  getPlatform() {
+    return this.info.platform;
+  }
+  getUUID() {
+    return this.info.uuid;
+  }
+  getOSVersion() {
+    return this.info.version;
+  }
+  getManufacturer() {
+    return this.info.manufacturer;
+  }
+  isVirtualDevice() {
+    return this.info.isVirtual;
+  }
+  getSerial() {
+    return this.info.serial;
+  }
+}
+
+// Export a singleton instance
+export const DeviceUtil = new DeviceUtilClass();
