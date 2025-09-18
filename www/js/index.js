@@ -33,6 +33,29 @@ document.addEventListener("deviceready", async () => {
   NetworkUtil.onOffline(() => {
     if (currentSection === "network") showNetworkInfo();
   });
+
+  document.querySelector(".camera__card").addEventListener("click", () => {
+    navigator.camera.getPicture(
+      (imageURI) => {
+        const infoDiv = document.querySelector(".info");
+        // document.querySelector(".info").textContent = imageURI;
+        infoDiv.innerHTML = "";
+        const image = document.createElement("img");
+        image.src = imageURI;
+        image.width = "300";
+        image.height = "300";
+        image.alt = "An image from the camera";
+        infoDiv.appendChild(image);
+
+        infoDiv.style.display = "block";
+        currentSection = "camera";
+      },
+      () => {
+        document.querySelector(".info").textContent = "Some error occurred";
+      },
+      { quality: 70, destinationType: Camera.DestinationType.FILE_URI }
+    );
+  });
 });
 
 // Track which section is currently visible
@@ -104,16 +127,28 @@ async function showGeolocationInfo(
   container = document.querySelector(".info")
 ) {
   try {
-    const pos = await GeolocationUtil.getCurrentPosition({
-      enableHighAccuracy: false,
-      timeout: 10000,
-      maximumAge: 0,
-    });
+    let pos,
+      mode,
+      note = "";
+
+    container.innerHTML = "Loading Location Data...";
+
+    try {
+      // First attempt → high accuracy
+      pos = await GeolocationUtil.getCurrentPosition("high");
+      mode = "high";
+    } catch (err) {
+      console.warn("High accuracy failed, falling back:", err.message);
+      // Fallback → low accuracy
+      pos = await GeolocationUtil.getCurrentPosition("low");
+      mode = "low";
+      note = " (fallback)";
+    }
 
     container.innerHTML = `
-      <p><strong>Latitude:</strong> ${pos.coords.latitude}</p>
-      <p><strong>Longitude:</strong> ${pos.coords.longitude}</p>
-      <p><strong>Accuracy:</strong> ${pos.coords.accuracy} meters</p>
+      <p><strong>Latitude (${mode}${note}):</strong> ${pos.coords.latitude}</p>
+      <p><strong>Longitude (${mode}${note}):</strong> ${pos.coords.longitude}</p>
+      <p><strong>Accuracy (${mode}${note}):</strong> ${pos.coords.accuracy} meters</p>
     `;
   } catch (err) {
     container.innerHTML = `<p><strong>Geolocation Error:</strong> ${err.message}</p>`;

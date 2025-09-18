@@ -18,5 +18,6 @@
         <preference name="FadeSplashScreenDuration" value="500" />
         <preference name="SplashScreenBackgroundColor" value="#212121" />
         <preference name="AutoHideSplashScreen" value="true" />
+        <preference name="AndroidInsecureFileModeEnabled" value="true" />
     </platform>
 </widget>

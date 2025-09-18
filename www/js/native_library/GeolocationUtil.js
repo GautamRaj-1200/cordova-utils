@@ -1,3 +1,5 @@
+import { CONSTANTS } from "./constants.js";
+
 class GeolocationUtilClass {
   constructor() {
     this.initialized = false;
@@ -66,7 +68,11 @@ class GeolocationUtilClass {
   }
 
   /** Get current position once */
-  async getCurrentPosition(options = {}) {
+  async getCurrentPosition(
+    accuracy,
+    timeout = CONSTANTS.GEOLOCATION_TIMEOUT,
+    maximumAge = CONSTANTS.GEOLOCATION_MAXIMUMAGE
+  ) {
     const { granted, permanentlyDenied } = await this.ensurePermission();
     if (!granted) {
       if (permanentlyDenied) {
@@ -77,11 +83,13 @@ class GeolocationUtilClass {
       throw new Error("Location permission not granted.");
     }
 
+    const enableHighAccuracy = accuracy === "high" ? true : false;
+
     return new Promise((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(
         (position) => resolve(position),
         (error) => reject(error || new Error("Unknown geolocation error")),
-        options
+        { enableHighAccuracy, timeout, maximumAge }
       );
     });
   }
