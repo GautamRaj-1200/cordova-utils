@@ -20,6 +20,7 @@
     "cordova-plugin-device": "^3.0.0",
     "cordova-plugin-network-information": "^3.0.0",
     "cordova-plugin-screen-orientation": "^3.0.4",
+    "cordova-plugin-vibration": "^3.1.1",
     "es6-promise-plugin": "^4.2.2"
   },
   "cordova": {
@@ -30,7 +31,8 @@
       "cordova-plugin-battery-status": {},
       "cordova-plugin-device": {},
       "cordova-plugin-network-information": {},
-      "cordova-plugin-screen-orientation": {}
+      "cordova-plugin-screen-orientation": {},
+      "cordova-plugin-vibration": {}
     }
   }
 }
