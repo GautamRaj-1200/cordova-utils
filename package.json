@@ -14,10 +14,13 @@
   "license": "Apache-2.0",
   "devDependencies": {
     "cordova-android": "^14.0.1",
+    "cordova-ios": "^7.1.1",
     "cordova-plugin-battery-status": "^2.0.3",
     "cordova-plugin-browsersync": "^1.1.0",
     "cordova-plugin-device": "^3.0.0",
-    "cordova-plugin-network-information": "^3.0.0"
+    "cordova-plugin-network-information": "^3.0.0",
+    "cordova-plugin-screen-orientation": "^3.0.4",
+    "es6-promise-plugin": "^4.2.2"
   },
   "cordova": {
     "platforms": [
@@ -26,7 +29,8 @@
     "plugins": {
       "cordova-plugin-battery-status": {},
       "cordova-plugin-device": {},
-      "cordova-plugin-network-information": {}
+      "cordova-plugin-network-information": {},
+      "cordova-plugin-screen-orientation": {}
     }
   }
 }

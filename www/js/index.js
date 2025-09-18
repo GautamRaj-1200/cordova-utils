@@ -1,9 +1,12 @@
 import { DeviceUtil } from "./native_library/DeviceUtil.js";
 import { NetworkUtil } from "./native_library/NetworkUtil.js";
+import { ScreenOrientation } from "./native_library/ScreenOrientationUtil.js";
 
-document.addEventListener("deviceready", () => {
+document.addEventListener("deviceready", async () => {
   DeviceUtil.init();
   NetworkUtil.init();
+  ScreenOrientation.init();
+  await ScreenOrientation.lockPortrait();
 
   const deviceCard = document.querySelector(".device__card");
   const networkCard = document.querySelector(".network__card");
