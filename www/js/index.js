@@ -1,4 +1,5 @@
 import { DeviceUtil } from "./native_library/DeviceUtil.js";
+import { GeolocationUtil } from "./native_library/GeolocationUtil.js";
 import { NetworkUtil } from "./native_library/NetworkUtil.js";
 import { ScreenOrientation } from "./native_library/ScreenOrientationUtil.js";
 import { VibrationUtil } from "./native_library/VibrationUtil.js";
@@ -9,11 +10,13 @@ document.addEventListener("deviceready", async () => {
   ScreenOrientation.init();
   await ScreenOrientation.lockPortrait();
   VibrationUtil.init();
+  GeolocationUtil.init();
 
   const deviceCard = document.querySelector(".device__card");
   const networkCard = document.querySelector(".network__card");
   const vibrateCard = document.querySelector(".vibrate__card");
   const vibratePatternCard = document.querySelector(".vibrate__pattern__card");
+  const geolocationCard = document.querySelector(".geolocation__card");
 
   deviceCard.addEventListener("click", () => toggleSection("device"));
   networkCard.addEventListener("click", () => toggleSection("network"));
@@ -21,6 +24,7 @@ document.addEventListener("deviceready", async () => {
   vibratePatternCard.addEventListener("click", () =>
     toggleSection("vibratePattern")
   );
+  geolocationCard.addEventListener("click", () => toggleSection("geolocation"));
 
   NetworkUtil.onOnline(() => {
     if (currentSection === "network") showNetworkInfo();
@@ -52,6 +56,8 @@ function toggleSection(type) {
       showVibrateInfo(infoDiv);
     } else if (type === "vibratePattern") {
       showVibratePatternInfo(infoDiv);
+    } else if (type === "geolocation") {
+      showGeolocationInfo(infoDiv);
     }
     infoDiv.style.display = "block";
     currentSection = type;
@@ -92,4 +98,25 @@ function showVibratePatternInfo(container = document.querySelector(".info")) {
   container.innerHTML = `
     <p><strong>Vibration Pattern:</strong> 1s vibrate, 300ms pause, 1s vibrate</p>
   `;
+}
+
+async function showGeolocationInfo(
+  container = document.querySelector(".info")
+) {
+  try {
+    const pos = await GeolocationUtil.getCurrentPosition({
+      enableHighAccuracy: false,
+      timeout: 10000,
+      maximumAge: 0,
+    });
+
+    container.innerHTML = `
+      <p><strong>Latitude:</strong> ${pos.coords.latitude}</p>
+      <p><strong>Longitude:</strong> ${pos.coords.longitude}</p>
+      <p><strong>Accuracy:</strong> ${pos.coords.accuracy} meters</p>
+    `;
+  } catch (err) {
+    container.innerHTML = `<p><strong>Geolocation Error:</strong> ${err.message}</p>`;
+    console.error("Geolocation error:", err);
+  }
 }
