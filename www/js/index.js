@@ -3,6 +3,7 @@ import { GeolocationUtil } from "./native_library/GeolocationUtil.js";
 import { NetworkUtil } from "./native_library/NetworkUtil.js";
 import { ScreenOrientation } from "./native_library/ScreenOrientationUtil.js";
 import { VibrationUtil } from "./native_library/VibrationUtil.js";
+import { StatusBarUtil } from "./native_library/StatusBarUtil.js";
 
 document.addEventListener("deviceready", async () => {
   DeviceUtil.init();
@@ -11,6 +12,10 @@ document.addEventListener("deviceready", async () => {
   await ScreenOrientation.lockPortrait();
   VibrationUtil.init();
   GeolocationUtil.init();
+  StatusBarUtil.init();
+
+  StatusBarUtil.setBackgroundColor("#4CAF50"); // green
+  StatusBarUtil.setLightContent(); // white icons/text
 
   const deviceCard = document.querySelector(".device__card");
   const networkCard = document.querySelector(".network__card");
