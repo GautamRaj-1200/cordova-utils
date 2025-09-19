@@ -1,23 +1,23 @@
-import { 
-  DeviceUtil, 
-  CameraUtil, 
-  GeolocationUtil, 
-  NetworkUtil, 
-  ScreenOrientation, 
-  VibrationUtil, 
-  GpsCameraUtil, 
-  initAllUtils 
+import {
+  DeviceUtil,
+  CameraUtil,
+  GeolocationUtil,
+  NetworkUtil,
+  ScreenOrientation,
+  VibrationUtil,
+  GpsCameraUtil,
+  initAllUtils,
 } from "./native_library/index.js";
 
 // Routing system
-let currentRoute = 'device';
+let currentRoute = "device";
 
 function initRouting() {
-  const navButtons = document.querySelectorAll('.nav-btn');
-  const pages = document.querySelectorAll('.page');
-  
-  navButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
+  const navButtons = document.querySelectorAll(".nav-btn");
+  const pages = document.querySelectorAll(".page");
+
+  navButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
       const route = btn.dataset.route;
       switchRoute(route);
     });
@@ -26,32 +26,41 @@ function initRouting() {
 
 function switchRoute(route) {
   // Update active nav button
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.classList.remove('active');
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.classList.remove("active");
   });
-  document.querySelector(`[data-route="${route}"]`).classList.add('active');
-  
+  document.querySelector(`[data-route="${route}"]`).classList.add("active");
+
   // Update active page
-  document.querySelectorAll('.page').forEach(page => {
-    page.classList.remove('active');
+  document.querySelectorAll(".page").forEach((page) => {
+    page.classList.remove("active");
   });
-  document.getElementById(`${route}-page`).classList.add('active');
-  
+  document.getElementById(`${route}-page`).classList.add("active");
+
   currentRoute = route;
-  
+
   // Hide info section when switching routes
-  const infoDiv = document.querySelector('.info');
-  infoDiv.innerHTML = '';
-  infoDiv.style.display = 'none';
+  const infoDiv = document.querySelector(".info");
+  infoDiv.innerHTML = "";
+  infoDiv.style.display = "none";
+}
+
+function addEventListenerSafely(element, event, handler) {
+  if (element) {
+    element.addEventListener(event, handler);
+    console.log(`Event listener added to: ${element.className}`);
+  } else {
+    console.error(`Element not found: ${element}`);
+  }
 }
 
 document.addEventListener("deviceready", async () => {
   await initAllUtils();
-  
+
   // Initialize routing
   initRouting();
 
-  // Get all card elements
+  // Get all card elements with null checks
   const deviceCard = document.querySelector(".device__card");
   const networkCard = document.querySelector(".network__card");
   const vibrateCard = document.querySelector(".vibrate__card");
@@ -59,34 +68,46 @@ document.addEventListener("deviceready", async () => {
   const geolocationCard = document.querySelector(".geolocation__card");
   const cameraFileCard = document.querySelector(".camera__file__card");
   const cameraBase64Card = document.querySelector(".camera__base64__card");
-  const cameraBlobCard = document.querySelector(".camera__blob__card");
 
   const galleryFileCard = document.querySelector(".gallery__file__card");
   const galleryBase64Card = document.querySelector(".gallery__base64__card");
-  const galleryBlobCard = document.querySelector(".gallery__blob__card");
 
   const gpsCameraFileCard = document.querySelector(".gpscamera__file__card");
-  const gpsCameraBase64Card = document.querySelector(".gpscamera__base64__card");
-  const gpsCameraBlobCard = document.querySelector(".gpscamera__blob__card");
+  const gpsCameraBase64Card = document.querySelector(
+    ".gpscamera__base64__card"
+  );
 
-  // Add event listeners to all cards
-  deviceCard.addEventListener("click", () => toggleSection("device"));
-  networkCard.addEventListener("click", () => toggleSection("network"));
-  vibrateCard.addEventListener("click", () => toggleSection("vibrate"));
-  vibratePatternCard.addEventListener("click", () => toggleSection("vibratePattern"));
-  geolocationCard.addEventListener("click", () => toggleSection("geolocation"));
-  
-  cameraFileCard.addEventListener("click", () => toggleSection("cameraFile"));
-  cameraBase64Card.addEventListener("click", () => toggleSection("cameraBase64"));
-  cameraBlobCard.addEventListener("click", () => toggleSection("cameraBlob"));
+  // Add event listeners to all cards with safety checks
+  addEventListenerSafely(deviceCard, "click", () => toggleSection("device"));
+  addEventListenerSafely(networkCard, "click", () => toggleSection("network"));
+  addEventListenerSafely(vibrateCard, "click", () => toggleSection("vibrate"));
+  addEventListenerSafely(vibratePatternCard, "click", () =>
+    toggleSection("vibratePattern")
+  );
+  addEventListenerSafely(geolocationCard, "click", () =>
+    toggleSection("geolocation")
+  );
 
-  galleryFileCard.addEventListener("click", () => toggleSection("galleryFile"));
-  galleryBase64Card.addEventListener("click", () => toggleSection("galleryBase64"));
-  galleryBlobCard.addEventListener("click", () => toggleSection("galleryBlob"));
+  addEventListenerSafely(cameraFileCard, "click", () =>
+    toggleSection("cameraFile")
+  );
+  addEventListenerSafely(cameraBase64Card, "click", () =>
+    toggleSection("cameraBase64")
+  );
 
-  gpsCameraFileCard.addEventListener("click", () => toggleSection("gpsCameraFile"));
-  gpsCameraBase64Card.addEventListener("click", () => toggleSection("gpsCameraBase64"));
-  gpsCameraBlobCard.addEventListener("click", () => toggleSection("gpsCameraBlob"));
+  addEventListenerSafely(galleryFileCard, "click", () =>
+    toggleSection("galleryFile")
+  );
+  addEventListenerSafely(galleryBase64Card, "click", () =>
+    toggleSection("galleryBase64")
+  );
+
+  addEventListenerSafely(gpsCameraFileCard, "click", () =>
+    toggleSection("gpsCameraFile")
+  );
+  addEventListenerSafely(gpsCameraBase64Card, "click", () =>
+    toggleSection("gpsCameraBase64")
+  );
 
   // Network status listeners
   NetworkUtil.onOnline(() => {
@@ -102,6 +123,7 @@ document.addEventListener("deviceready", async () => {
 let currentSection = null;
 
 function toggleSection(type) {
+  console.log(`Toggling section: ${type}`);
   const infoDiv = document.querySelector(".info");
 
   if (currentSection === type) {
@@ -125,20 +147,14 @@ function toggleSection(type) {
       showCameraFileInfo(infoDiv);
     } else if (type === "cameraBase64") {
       showCameraBase64Info(infoDiv);
-    } else if (type === "cameraBlob") {
-      showCameraBlobInfo(infoDiv);
     } else if (type === "galleryFile") {
       showGalleryFileInfo(infoDiv);
     } else if (type === "galleryBase64") {
       showGalleryBase64Info(infoDiv);
-    } else if (type === "galleryBlob") {
-      showGalleryBlobInfo(infoDiv);
     } else if (type === "gpsCameraFile") {
       showGpsCameraFileInfo(infoDiv);
     } else if (type === "gpsCameraBase64") {
       showGpsCameraBase64Info(infoDiv);
-    } else if (type === "gpsCameraBlob") {
-      showGpsCameraBlobInfo(infoDiv);
     }
     infoDiv.style.display = "block";
     currentSection = type;
@@ -181,7 +197,9 @@ function showVibratePatternInfo(container = document.querySelector(".info")) {
   `;
 }
 
-async function showGeolocationInfo(container = document.querySelector(".info")) {
+async function showGeolocationInfo(
+  container = document.querySelector(".info")
+) {
   try {
     container.innerHTML = "Loading Location Data...";
 
@@ -216,46 +234,32 @@ async function showCameraBase64Info(container) {
   }
 }
 
-async function showCameraBlobInfo(container) {
-  try {
-    const blob = await CameraUtil.getFromCameraBlob();
-    const url = URL.createObjectURL(blob);
-    container.innerHTML = `<img src="${url}" style="max-width:100%;" />`;
-  } catch (err) {
-    container.innerHTML = `<p><strong>Camera Blob Error:</strong> ${err.message}</p>`;
-  }
-}
-
 async function showGalleryFileInfo(container) {
   try {
+    console.log("Getting gallery file...");
     const uri = await CameraUtil.getFromGalleryFile();
     container.innerHTML = `<img src="${uri}" style="max-width:100%;" />`;
   } catch (err) {
+    console.error("Gallery file error:", err);
     container.innerHTML = `<p><strong>Gallery File Error:</strong> ${err.message}</p>`;
   }
 }
 
 async function showGalleryBase64Info(container) {
   try {
+    console.log("Getting gallery base64...");
     const base64 = await CameraUtil.getFromGalleryBase64();
     container.innerHTML = `<img src="${base64}" style="max-width:100%;" />`;
   } catch (err) {
+    console.error("Gallery base64 error:", err);
     container.innerHTML = `<p><strong>Gallery Base64 Error:</strong> ${err.message}</p>`;
-  }
-}
-
-async function showGalleryBlobInfo(container) {
-  try {
-    const blob = await CameraUtil.getFromGalleryBlob();
-    const url = URL.createObjectURL(blob);
-    container.innerHTML = `<img src="${url}" style="max-width:100%;" />`;
-  } catch (err) {
-    container.innerHTML = `<p><strong>Gallery Blob Error:</strong> ${err.message}</p>`;
   }
 }
 
 async function showGpsCameraFileInfo(container) {
   try {
+    container.innerHTML = `<p><em>Loading...</em></p>`;
+    console.log("Getting GPS camera file...");
     const { image, coords } = await GpsCameraUtil.getFromCameraFile();
     container.innerHTML = `
       <img src="${image}" style="max-width:100%;" />
@@ -264,12 +268,15 @@ async function showGpsCameraFileInfo(container) {
       <p><strong>Accuracy:</strong> ${coords.accuracy} meters</p>
     `;
   } catch (err) {
+    console.error("GPS Camera file error:", err);
     container.innerHTML = `<p><strong>GPS Camera File Error:</strong> ${err.message}</p>`;
   }
 }
 
 async function showGpsCameraBase64Info(container) {
   try {
+    container.innerHTML = `<p><em>Loading...</em></p>`;
+    console.log("Getting GPS camera base64...");
     const { image, coords } = await GpsCameraUtil.getFromCameraBase64();
     container.innerHTML = `
       <img src="${image}" style="max-width:100%;" />
@@ -278,21 +285,7 @@ async function showGpsCameraBase64Info(container) {
       <p><strong>Accuracy:</strong> ${coords.accuracy} meters</p>
     `;
   } catch (err) {
+    console.error("GPS Camera base64 error:", err);
     container.innerHTML = `<p><strong>GPS Camera Base64 Error:</strong> ${err.message}</p>`;
-  }
-}
-
-async function showGpsCameraBlobInfo(container) {
-  try {
-    const { image, coords } = await GpsCameraUtil.getFromCameraBlob();
-    const url = URL.createObjectURL(image);
-    container.innerHTML = `
-      <img src="${url}" style="max-width:100%;" />
-      <p><strong>Latitude:</strong> ${coords.lat}</p>
-      <p><strong>Longitude:</strong> ${coords.lng}</p>
-      <p><strong>Accuracy:</strong> ${coords.accuracy} meters</p>
-    `;
-  } catch (err) {
-    container.innerHTML = `<p><strong>GPS Camera Blob Error:</strong> ${err.message}</p>`;
   }
 }

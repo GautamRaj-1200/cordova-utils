@@ -28,13 +28,7 @@ class CameraUtilClass {
       sourceType: Camera.PictureSourceType.CAMERA,
       ...options,
     });
-    return "data:image/jpeg;base64," + data;
-  }
-
-  /** Capture image from camera → Blob */
-  async getFromCameraBlob(options = {}) {
-    const uri = await this.getFromCameraFile(options);
-    return this.#uriToBlob(uri);
+    return data;
   }
 
   /** Pick image from gallery → FILE_URI */
@@ -53,13 +47,7 @@ class CameraUtilClass {
       sourceType: Camera.PictureSourceType.PHOTOLIBRARY,
       ...options,
     });
-    return "data:image/jpeg;base64," + data;
-  }
-
-  /** Pick image from gallery → Blob */
-  async getFromGalleryBlob(options = {}) {
-    const uri = await this.getFromGalleryFile(options);
-    return this.#uriToBlob(uri);
+    return data;
   }
 
   /** Internal: wrap navigator.camera.getPicture */
@@ -78,28 +66,6 @@ class CameraUtilClass {
 
     return new Promise((resolve, reject) => {
       navigator.camera.getPicture(resolve, reject, finalOptions);
-    });
-  }
-
-  /** Internal: convert FILE_URI → Blob */
-  #uriToBlob(uri) {
-    return new Promise((resolve, reject) => {
-      window.resolveLocalFileSystemURL(
-        uri,
-        (fileEntry) => {
-          fileEntry.file((file) => {
-            const reader = new FileReader();
-            reader.onloadend = function () {
-              resolve(
-                new Blob([new Uint8Array(this.result)], { type: "image/jpeg" })
-              );
-            };
-            reader.onerror = reject;
-            reader.readAsArrayBuffer(file);
-          }, reject);
-        },
-        reject
-      );
     });
   }
 }

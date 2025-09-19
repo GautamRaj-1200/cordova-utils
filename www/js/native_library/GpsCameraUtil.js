@@ -22,14 +22,7 @@ class GpsCameraUtilClass {
       ...options,
     });
     const coords = await this.#resolveGps(geoPromise);
-    return { image: "data:image/jpeg;base64," + data, coords };
-  }
-
-  /** Camera → Blob + GPS */
-  async getFromCameraBlob(options = {}) {
-    const { image: uri, coords } = await this.getFromCameraFile(options);
-    const blob = await this.#uriToBlob(uri);
-    return { image: blob, coords };
+    return { image: data, coords };
   }
 
   /** Internal: wrap navigator.camera.getPicture */
@@ -48,28 +41,6 @@ class GpsCameraUtilClass {
 
     return new Promise((resolve, reject) => {
       navigator.camera.getPicture(resolve, reject, finalOptions);
-    });
-  }
-
-  /** Internal: convert FILE_URI → Blob */
-  #uriToBlob(uri) {
-    return new Promise((resolve, reject) => {
-      window.resolveLocalFileSystemURL(
-        uri,
-        (fileEntry) => {
-          fileEntry.file((file) => {
-            const reader = new FileReader();
-            reader.onloadend = function () {
-              resolve(
-                new Blob([new Uint8Array(this.result)], { type: "image/jpeg" })
-              );
-            };
-            reader.onerror = reject;
-            reader.readAsArrayBuffer(file);
-          }, reject);
-        },
-        reject
-      );
     });
   }
 
