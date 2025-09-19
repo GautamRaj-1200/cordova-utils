@@ -7,6 +7,7 @@ import { ScreenOrientation } from "./ScreenOrientationUtil.js";
 import { VibrationUtil } from "./VibrationUtil.js";
 import { GpsCameraUtil } from "./GpsCameraUtil.js";
 import { GpsGalleryUtil } from "./GpsGalleryUtil.js";
+import { PhoneBookUtil } from "./PhoneBookUtil.js";
 import { CONSTANTS } from "./constants.js";
 
 // Export all utilities
@@ -19,7 +20,8 @@ export {
   VibrationUtil,
   GpsCameraUtil,
   GpsGalleryUtil,
-  CONSTANTS
+  PhoneBookUtil,
+  CONSTANTS,
 };
 
 // Simple initialization function
@@ -32,4 +34,5 @@ export async function initAllUtils() {
   GeolocationUtil.init();
   CameraUtil.init();
   GpsGalleryUtil.init();
+  PhoneBookUtil.init();
 }

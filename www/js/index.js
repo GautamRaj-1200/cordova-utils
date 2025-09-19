@@ -7,6 +7,7 @@ import {
   VibrationUtil,
   GpsCameraUtil,
   GpsGalleryUtil,
+  PhoneBookUtil,
   initAllUtils,
 } from "./native_library/index.js";
 
@@ -60,6 +61,7 @@ document.addEventListener("deviceready", async () => {
 
   // Initialize routing
   initRouting();
+  PhoneBookUtil.init();
 
   // Get all card elements with null checks
   const deviceCard = document.querySelector(".device__card");
@@ -82,6 +84,8 @@ document.addEventListener("deviceready", async () => {
   const gpsGalleryBase64Card = document.querySelector(
     ".gpsgallery__base64__card"
   );
+
+  const contactsCard = document.querySelector(".contacts__card");
 
   // Add event listeners to all cards with safety checks
   addEventListenerSafely(deviceCard, "click", () => toggleSection("device"));
@@ -122,6 +126,9 @@ document.addEventListener("deviceready", async () => {
     toggleSection("gpsGalleryBase64")
   );
 
+  addEventListenerSafely(contactsCard, "click", () => {
+    toggleSection("contacts");
+  });
   // Network status listeners
   NetworkUtil.onOnline(() => {
     if (currentSection === "network") showNetworkInfo();
@@ -172,6 +179,8 @@ function toggleSection(type) {
       showGpsGalleryFileInfo(infoDiv);
     } else if (type === "gpsGalleryBase64") {
       showGpsGalleryBase64Info(infoDiv);
+    } else if (type === "contacts") {
+      showContactsInfo(infoDiv);
     }
     infoDiv.style.display = "block";
     currentSection = type;
@@ -339,5 +348,21 @@ async function showGpsGalleryBase64Info(container) {
   } catch (err) {
     console.error("GPS Gallery base64 error:", err);
     container.innerHTML = `<p><strong>GPS Gallery Base64 Error:</strong> ${err.message}</p>`;
+  }
+}
+
+async function showContactsInfo(container) {
+  try {
+    const book = await PhoneBookUtil.searchContacts("Gau");
+    container.innerHTML = book
+      .map(
+        (c) =>
+          `<p><strong>${c.name}</strong> - ${c.phones?.[0] || "No phone"} - ${
+            c.emails?.[0] || "No email"
+          }</p>`
+      )
+      .join("");
+  } catch (err) {
+    container.innerHTML = `<p><strong>Error while fetching contacts:</strong> ${err.message}</p>`;
   }
 }
