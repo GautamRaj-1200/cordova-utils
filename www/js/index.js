@@ -1,19 +1,15 @@
-import { CameraUtil } from "./native_library/CameraUtil.js";
-import { DeviceUtil } from "./native_library/DeviceUtil.js";
-import { GeolocationUtil } from "./native_library/GeolocationUtil.js";
-import { NetworkUtil } from "./native_library/NetworkUtil.js";
-import { ScreenOrientation } from "./native_library/ScreenOrientationUtil.js";
-import { VibrationUtil } from "./native_library/VibrationUtil.js";
-import { GpsCameraUtil } from "./native_library/GpsCameraUtil.js";
+import {
+  DeviceUtil,
+  CameraUtil,
+  GeolocationUtil,
+  NetworkUtil,
+  VibrationUtil,
+  GpsCameraUtil,
+  initAllUtils,
+} from "./native_library/index.js";
 
 document.addEventListener("deviceready", async () => {
-  DeviceUtil.init();
-  NetworkUtil.init();
-  ScreenOrientation.init();
-  await ScreenOrientation.lockPortrait();
-  VibrationUtil.init();
-  GeolocationUtil.init();
-  CameraUtil.init();
+  await initAllUtils();
 
   const deviceCard = document.querySelector(".device__card");
   const networkCard = document.querySelector(".network__card");
