@@ -86,6 +86,7 @@ document.addEventListener("deviceready", async () => {
   );
 
   const contactsCard = document.querySelector(".contacts__card");
+  const searchContactsCard = document.querySelector(".search__contacts__card");
 
   // Add event listeners to all cards with safety checks
   addEventListenerSafely(deviceCard, "click", () => toggleSection("device"));
@@ -128,6 +129,9 @@ document.addEventListener("deviceready", async () => {
 
   addEventListenerSafely(contactsCard, "click", () => {
     toggleSection("contacts");
+  });
+  addEventListenerSafely(searchContactsCard, "click", () => {
+    toggleSection("searchContacts");
   });
   // Network status listeners
   NetworkUtil.onOnline(() => {
@@ -181,6 +185,8 @@ function toggleSection(type) {
       showGpsGalleryBase64Info(infoDiv);
     } else if (type === "contacts") {
       showContactsInfo(infoDiv);
+    } else if (type === "searchContacts") {
+      showSearchContactsInfo(infoDiv);
     }
     infoDiv.style.display = "block";
     currentSection = type;
@@ -353,7 +359,7 @@ async function showGpsGalleryBase64Info(container) {
 
 async function showContactsInfo(container) {
   try {
-    const book = await PhoneBookUtil.searchContacts("Gau");
+    const book = await PhoneBookUtil.getAllContacts();
     container.innerHTML = book
       .map(
         (c) =>
@@ -364,5 +370,59 @@ async function showContactsInfo(container) {
       .join("");
   } catch (err) {
     container.innerHTML = `<p><strong>Error while fetching contacts:</strong> ${err.message}</p>`;
+  }
+}
+
+async function showSearchContactsInfo(container) {
+  try {
+    container.innerHTML = ""; // clear existing content
+
+    // Input
+    const searchContactInput = document.createElement("input");
+    searchContactInput.type = "text";
+    searchContactInput.placeholder = "Enter name, phone, or email";
+
+    // Button
+    const searchButton = document.createElement("button");
+    searchButton.textContent = "Search";
+
+    // Results area
+    const resultsDiv = document.createElement("div");
+    resultsDiv.className = "results";
+
+    // Add behavior
+    searchButton.addEventListener("click", async () => {
+      try {
+        const searchedContacts = await PhoneBookUtil.searchContacts(
+          searchContactInput.value
+        );
+
+        if (!searchedContacts.length) {
+          resultsDiv.innerHTML = "<p>No contacts found.</p>";
+          return;
+        }
+
+        resultsDiv.innerHTML = searchedContacts
+          .map(
+            (c) => `
+              <p>
+                <strong>${c.name}</strong><br>
+                Phone: ${c.phones?.[0] || "No phone"}<br>
+                Email: ${c.emails?.[0] || "No email"}
+              </p>
+            `
+          )
+          .join("");
+      } catch (err) {
+        resultsDiv.innerHTML = `<p><strong>Error:</strong> ${err.message}</p>`;
+      }
+    });
+
+    // Append to container
+    container.appendChild(searchContactInput);
+    container.appendChild(searchButton);
+    container.appendChild(resultsDiv);
+  } catch (err) {
+    container.innerHTML = `<p><strong>Error while building search UI:</strong> ${err.message}</p>`;
   }
 }
