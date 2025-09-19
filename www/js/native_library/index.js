@@ -6,6 +6,7 @@ import { NetworkUtil } from "./NetworkUtil.js";
 import { ScreenOrientation } from "./ScreenOrientationUtil.js";
 import { VibrationUtil } from "./VibrationUtil.js";
 import { GpsCameraUtil } from "./GpsCameraUtil.js";
+import { GpsGalleryUtil } from "./GpsGalleryUtil.js";
 import { CONSTANTS } from "./constants.js";
 
 // Export all utilities
@@ -17,6 +18,7 @@ export {
   ScreenOrientation,
   VibrationUtil,
   GpsCameraUtil,
+  GpsGalleryUtil,
   CONSTANTS
 };
 
@@ -29,4 +31,5 @@ export async function initAllUtils() {
   VibrationUtil.init();
   GeolocationUtil.init();
   CameraUtil.init();
+  GpsGalleryUtil.init();
 }

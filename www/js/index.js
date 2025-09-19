@@ -6,6 +6,7 @@ import {
   ScreenOrientation,
   VibrationUtil,
   GpsCameraUtil,
+  GpsGalleryUtil,
   initAllUtils,
 } from "./native_library/index.js";
 
@@ -77,6 +78,11 @@ document.addEventListener("deviceready", async () => {
     ".gpscamera__base64__card"
   );
 
+  const gpsGalleryFileCard = document.querySelector(".gpsgallery__file__card");
+  const gpsGalleryBase64Card = document.querySelector(
+    ".gpsgallery__base64__card"
+  );
+
   // Add event listeners to all cards with safety checks
   addEventListenerSafely(deviceCard, "click", () => toggleSection("device"));
   addEventListenerSafely(networkCard, "click", () => toggleSection("network"));
@@ -107,6 +113,13 @@ document.addEventListener("deviceready", async () => {
   );
   addEventListenerSafely(gpsCameraBase64Card, "click", () =>
     toggleSection("gpsCameraBase64")
+  );
+
+  addEventListenerSafely(gpsGalleryFileCard, "click", () =>
+    toggleSection("gpsGalleryFile")
+  );
+  addEventListenerSafely(gpsGalleryBase64Card, "click", () =>
+    toggleSection("gpsGalleryBase64")
   );
 
   // Network status listeners
@@ -155,6 +168,10 @@ function toggleSection(type) {
       showGpsCameraFileInfo(infoDiv);
     } else if (type === "gpsCameraBase64") {
       showGpsCameraBase64Info(infoDiv);
+    } else if (type === "gpsGalleryFile") {
+      showGpsGalleryFileInfo(infoDiv);
+    } else if (type === "gpsGalleryBase64") {
+      showGpsGalleryBase64Info(infoDiv);
     }
     infoDiv.style.display = "block";
     currentSection = type;
@@ -258,7 +275,7 @@ async function showGalleryBase64Info(container) {
 
 async function showGpsCameraFileInfo(container) {
   try {
-    container.innerHTML = `<p><em>Loading...</em></p>`;
+    container.innerHTML = "<p>Loading...</p>";
     console.log("Getting GPS camera file...");
     const { image, coords } = await GpsCameraUtil.getFromCameraFile();
     container.innerHTML = `
@@ -275,7 +292,7 @@ async function showGpsCameraFileInfo(container) {
 
 async function showGpsCameraBase64Info(container) {
   try {
-    container.innerHTML = `<p><em>Loading...</em></p>`;
+    container.innerHTML = "<p>Loading...</p>";
     console.log("Getting GPS camera base64...");
     const { image, coords } = await GpsCameraUtil.getFromCameraBase64();
     container.innerHTML = `
@@ -287,5 +304,40 @@ async function showGpsCameraBase64Info(container) {
   } catch (err) {
     console.error("GPS Camera base64 error:", err);
     container.innerHTML = `<p><strong>GPS Camera Base64 Error:</strong> ${err.message}</p>`;
+  }
+}
+
+// GPS Gallery Functions
+async function showGpsGalleryFileInfo(container) {
+  try {
+    container.innerHTML = "<p>Loading...</p>";
+    console.log("Getting GPS gallery file...");
+    const { image, coords } = await GpsGalleryUtil.getFromGalleryFile();
+    container.innerHTML = `
+      <img src="${image}" style="max-width:100%;" />
+      <p><strong>Latitude:</strong> ${coords.lat}</p>
+      <p><strong>Longitude:</strong> ${coords.lng}</p>
+      <p><strong>Accuracy:</strong> ${coords.accuracy} meters</p>
+    `;
+  } catch (err) {
+    console.error("GPS Gallery file error:", err);
+    container.innerHTML = `<p><strong>GPS Gallery File Error:</strong> ${err.message}</p>`;
+  }
+}
+
+async function showGpsGalleryBase64Info(container) {
+  try {
+    container.innerHTML = "<p>Loading...</p>";
+    console.log("Getting GPS gallery base64...");
+    const { image, coords } = await GpsGalleryUtil.getFromGalleryBase64();
+    container.innerHTML = `
+      <img src="${image}" style="max-width:100%;" />
+      <p><strong>Latitude:</strong> ${coords.lat}</p>
+      <p><strong>Longitude:</strong> ${coords.lng}</p>
+      <p><strong>Accuracy:</strong> ${coords.accuracy} meters</p>
+    `;
+  } catch (err) {
+    console.error("GPS Gallery base64 error:", err);
+    container.innerHTML = `<p><strong>GPS Gallery Base64 Error:</strong> ${err.message}</p>`;
   }
 }
