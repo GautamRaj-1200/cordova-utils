@@ -125,6 +125,16 @@ class GeolocationUtilClass {
       if (id === this.watchId) this.watchId = null;
     }
   }
+
+  /** Try high accuracy first, fallback to low */
+  async getPositionWithFallback(timeout, maximumAge) {
+    try {
+      return await this.getCurrentPosition("high", timeout, maximumAge);
+    } catch (err) {
+      console.warn("High accuracy failed, falling back:", err.message);
+      return await this.getCurrentPosition("low", timeout, maximumAge);
+    }
+  }
 }
 
 export const GeolocationUtil = new GeolocationUtilClass();
